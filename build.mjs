@@ -10,12 +10,15 @@ const entry = existsSync('./src/plugin.tsx') ? './src/plugin.tsx'
   : './src/index.ts'
 
 // Packages provided by the host app at runtime via window.__voiden_shims__
+// The community installer rewrites every quoted 'react', 'react/jsx-runtime',
+// 'react-dom', 'react-dom/client' and '@voiden/sdk' string in the bundle to a
+// shim file path, lookup keys included, so those keys are built at runtime.
 const STATIC_SHIMS = {
-  'react': `const _s=window.__voiden_shims__['react'];export default _s;export const {useState,useEffect,useCallback,useMemo,useRef,useContext,createContext,forwardRef,memo,Fragment,createElement,cloneElement,Children,StrictMode,Suspense,lazy,isValidElement,Component,PureComponent,createRef,startTransition,useReducer,useLayoutEffect,useImperativeHandle,useDebugValue,useTransition,useDeferredValue,useId}=_s;`,
+  'react': `const _s=window.__voiden_shims__[['reac','t'].join('')];export default _s;export const {useState,useEffect,useCallback,useMemo,useRef,useContext,createContext,forwardRef,memo,Fragment,createElement,cloneElement,Children,StrictMode,Suspense,lazy,isValidElement,Component,PureComponent,createRef,startTransition,useReducer,useLayoutEffect,useImperativeHandle,useDebugValue,useTransition,useDeferredValue,useId}=_s;`,
   // In Vite dev mode the host may expose jsxDEV instead of jsx — fall back gracefully.
-  'react/jsx-runtime': `const _s=window.__voiden_shims__?.['react/jsx-runtime']??{};const _r=window.__voiden_shims__?.['react']??{};export const jsx=_s.jsx??_s.jsxDEV??_r.createElement;export const jsxs=_s.jsxs??_s.jsxDEV??_r.createElement;export const Fragment=_s.Fragment??_r.Fragment;`,
-  'react-dom': `const _s=window.__voiden_shims__['react-dom'];export default _s;export const {createPortal,flushSync,render,unmountComponentAtNode}=_s;`,
-  'react-dom/client': `const _s=window.__voiden_shims__['react-dom/client'];export default _s;export const {createRoot,hydrateRoot}=_s;`,
+  'react/jsx-runtime': `const _s=window.__voiden_shims__?.[['reac','t/jsx-runtime'].join('')]??{};const _r=window.__voiden_shims__?.[['reac','t'].join('')]??{};export const jsx=_s.jsx??_s.jsxDEV??_r.createElement;export const jsxs=_s.jsxs??_s.jsxDEV??_r.createElement;export const Fragment=_s.Fragment??_r.Fragment;`,
+  'react-dom': `const _s=window.__voiden_shims__[['reac','t-dom'].join('')];export default _s;export const {createPortal,flushSync,render,unmountComponentAtNode}=_s;`,
+  'react-dom/client': `const _s=window.__voiden_shims__[['reac','t-dom/client'].join('')];export default _s;export const {createRoot,hydrateRoot}=_s;`,
   '@tanstack/react-query': `const _s=window.__voiden_shims__['@tanstack/react-query'];export default _s;export const {useQuery,useMutation,useQueryClient,useInfiniteQuery,QueryClient,QueryClientProvider,QueryCache,MutationCache,useIsFetching,useIsMutating,useSuspenseQuery,useSuspenseInfiniteQuery,useSuspenseQueries,useQueries,HydrationBoundary,dehydrate,hydrate,focusManager,onlineManager,replaceEqualDeep,hashKey}=_s;`,
   '@tiptap/react': `const _s=window.__voiden_shims__['@tiptap/react'];export default _s;export const {ReactNodeViewRenderer,NodeViewWrapper,NodeViewContent,useEditor,EditorContent,ReactRenderer,FloatingMenu,BubbleMenu,useReactNodeView,useCurrentEditor}=_s;`,
   '@codemirror/state': `const _s=window.__voiden_shims__['@codemirror/state'];export default _s;export const {Extension,RangeSetBuilder,StateField,EditorState,Prec,Annotation,AnnotationType,ChangeDesc,ChangeSet,Compartment,EditorSelection,Facet,Line,MapMode,Range,RangeSet,RangeValue,SelectionRange,StateEffect,StateEffectType,Text,Transaction,combineConfig,countColumn,findClusterBreak,findColumn}=_s;`,
@@ -29,7 +32,7 @@ const STATIC_SHIMS = {
   '@tiptap/suggestion': `const _s=window.__voiden_shims__['@tiptap/suggestion']||{};export default _s;`,
   'lucide-react': `const _s=window.__voiden_shims__['lucide-react']||{};export default _s;export const {AlertCircle,ArrowDown,ArrowLeft,ArrowRight,ArrowUp,BookOpen,Check,CheckCheck,ChevronDown,ChevronRight,ChevronsDownUp,ChevronsUpDown,Circle,CircleAlert,CircleX,Clock,Copy,CornerDownLeft,Download,ExternalLink,Eye,FileText,Folder,FolderOpen,History,Info,Link,Loader,Loader2,Play,Plus,Radio,Search,Sparkles,Trash2,X,XCircle}=_s;`,
   'zustand': `const _s=window.__voiden_shims__['zustand']||{};export default _s;export const {create}=_s;`,
-  '@voiden/sdk': `const _s=window.__voiden_shims__['@voiden/sdk']||{};export default _s;export const {PipelineStage,PluginContext,RequestCompilationContext,SlashCommandGroup,UIExtension}=_s;`,
+  '@voiden/sdk': `const _s=window.__voiden_shims__[['@voiden','/sdk'].join('')]||{};export default _s;export const {PipelineStage,PluginContext,RequestCompilationContext,SlashCommandGroup,UIExtension}=_s;`,
   '@voiden/sdk/shared': `const _s=window.__voiden_shims__['@voiden/sdk/shared']||{};export default _s;export const {Request,RequestParam,parseCookies}=_s;`,
   'tippy.js': `const _s=window.__voiden_shims__['tippy.js']||{};export default _s;`,
   'react-markdown': `const _s=window.__voiden_shims__['react-markdown']||{};export default _s?.default??_s;`,
