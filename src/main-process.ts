@@ -26,7 +26,10 @@ import type { FetchLike } from './http';
 import { bitwardenProvider } from './providers/bitwarden';
 import { dopplerProvider } from './providers/doppler';
 import { createInfisicalProvider } from './providers/infisical';
+import { createAwsProvider } from './providers/aws';
 import { createKeepassProvider, keepassCliCandidates } from './providers/keepass';
+import { createKeychainProvider } from './providers/keychain';
+import { createOnePasswordProvider, opCliCandidates } from './providers/onepassword';
 import { vaultProvider } from './providers/vault';
 import { createSecretsService } from './service';
 import type { BrowseResult, Draft, TestResult } from './types';
@@ -56,6 +59,7 @@ export default function createVaultSecretsMainPlugin(ctx: ElectronExtensionConte
         store,
         fetch: globalThis.fetch as unknown as FetchLike,
         exec: execFile,
+        processEnv: process.env,
         providers: {
           vault: vaultProvider,
           doppler: dopplerProvider,
@@ -64,6 +68,16 @@ export default function createVaultSecretsMainPlugin(ctx: ElectronExtensionConte
           keepass: createKeepassProvider({
             expandPath,
             findCli: () => keepassCliCandidates(process.platform, process.env).find((p) => fs.existsSync(p)) ?? 'keepassxc-cli',
+          }),
+          keychain: createKeychainProvider({ platform: process.platform }),
+          onepassword: createOnePasswordProvider({
+            expandPath,
+            findCli: () => opCliCandidates(process.platform, process.env).find((p) => fs.existsSync(p)) ?? 'op',
+          }),
+          aws: createAwsProvider({
+            now: () => new Date(),
+            expandPath,
+            findCli: () => ['/opt/homebrew/bin/aws', '/usr/local/bin/aws', '/usr/bin/aws'].find((p) => fs.existsSync(p)) ?? 'aws',
           }),
         },
         onStatus: (provider, status) => ctx.ipc.send('status', { provider, status }),
