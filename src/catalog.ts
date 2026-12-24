@@ -152,9 +152,9 @@ export const PROVIDERS: ProviderInfo[] = [
     pattern: '{{keepass.Group/Entry#attr}}',
     docsUrl: 'https://keepassxc.org/docs/KeePassXC_UserGuide#_command_line_tool',
     fields: [
-      { key: 'databasePath', label: 'Database file', type: 'path', required: true, placeholder: '~/Passwords.kdbx', extensions: ['kdbx'] },
+      { key: 'databasePath', label: 'Database file', type: 'path', required: true, env: 'KEEPASS_DATABASE', placeholder: '~/Passwords.kdbx', extensions: ['kdbx'] },
       { key: 'password', label: 'Database password', type: 'secret', env: 'KEEPASS_PASSWORD', hint: 'empty if you only use a key file' },
-      { key: 'keyFilePath', label: 'Key file', type: 'path', placeholder: 'optional', half: true },
+      { key: 'keyFilePath', label: 'Key file', type: 'path', env: 'KEEPASS_KEY_FILE', placeholder: 'optional', half: true },
       { key: 'cliPath', label: 'keepassxc-cli', type: 'path', placeholder: 'auto-detected', half: true },
     ],
     examples: [
